@@ -1,0 +1,38 @@
+name: Release signed XPI
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Lint
+        run: npx --yes web-ext@latest lint --source-dir . --output text
+
+      - name: Sign for self-distribution
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: npx --yes web-ext@latest sign --source-dir . --channel=unlisted --artifacts-dir web-ext-artifacts
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME:-v$(node -p "require('./manifest.json').version")}"
+          gh release create "$tag" web-ext-artifacts/*.xpi \
+            --title "Moodle H5P Autosolver $tag" \
+            --generate-notes
