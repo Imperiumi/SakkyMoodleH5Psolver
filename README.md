@@ -2,15 +2,52 @@
 
 Autocompletes H5P exercises on Moodle (`mod_h5pactivity` and `mod_hvp`) and other H5P pages.
 
-## Install (temporary add-on)
+## Install
 
-1. Open Firefox → `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on…** and pick `manifest.json` in this folder.
-3. Open any H5P exercise on a Moodle site or standalone H5P page.
+You need Firefox 142 or newer.
 
-Temporary add-ons unload when Firefox closes. For a permanent install, sign the extension with `web-ext sign` (AMO account required) or use a developer build with `xpinstall.signatures.required = false`.
+### Option A — one command (easiest)
 
-Firefox 142+.
+Requires [Node.js](https://nodejs.org/) (LTS is fine). Run in a terminal:
+
+```bash
+git clone https://github.com/Imperiumi/SakkyMoodleH5Psolver.git
+cd SakkyMoodleH5Psolver
+npx --yes web-ext@latest run --source-dir .
+```
+
+This opens Firefox with the extension already loaded. It stays loaded in that Firefox window until you close it. If you run the command again it reloads the add-on automatically.
+
+If Firefox isn't found automatically, point at it:
+
+```bash
+npx --yes web-ext@latest run --source-dir . --firefox "/path/to/firefox"
+```
+
+On Windows that is usually `--firefox "C:\Program Files\Mozilla Firefox\firefox.exe"`.
+
+### Option B — manual temporary install
+
+1. Download the repo: **Code → Download ZIP** on GitHub, or `git clone`, then extract the folder.
+2. In Firefox open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on…**.
+4. Select `manifest.json` inside the extension folder.
+
+Temporary installs unload when you close Firefox. Re-load them the same way next session (or use Option A).
+
+At install Firefox will ask to access all websites — that is required because the extension has to inject its solver into whichever site hosts the H5P exercise. It makes no network requests.
+
+### Option C — permanent install (signed add-on)
+
+Firefox stable only keeps permanently installed add-ons that are signed by Mozilla. You can sign it yourself for free with a Mozilla Add-ons (AMO) account:
+
+```bash
+npx --yes web-ext@latest sign --source-dir . --channel=unlisted --api-key=YOUR_AMO_KEY --api-secret=YOUR_AMO_SECRET
+```
+
+Get the key/secret from https://addons.mozilla.org/developers/addon/api/key/ and create an AMO API credential for your account. The command writes an `.xpi` into `web-ext-artifacts/`. Install it in Firefox via `about:addons` → gear icon → **Install Add-on From File…**.
+
+Development builds (Firefox Developer Edition / Nightly with `xpinstall.signatures.required = false` in `about:config`) can install an unsigned build: run `npx --yes web-ext@latest build --source-dir .` and install the generated zip/xpi from `about:addons` → gear → **Install Add-on From File…**.
 
 ## Use
 
