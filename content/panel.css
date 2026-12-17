@@ -1,0 +1,112 @@
+.h5psolve-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483000;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  background: #12161c;
+  color: #e6edf5;
+  border: 1px solid #2b3440;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  text-align: left;
+}
+
+.h5psolve-dock.collapsed .h5psolve-body {
+  display: none;
+}
+
+.h5psolve-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-bottom: 1px solid #2b3440;
+}
+
+.h5psolve-dock.collapsed .h5psolve-head {
+  border-bottom: none;
+}
+
+.h5psolve-title {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.h5psolve-icon-btn {
+  width: 22px;
+  height: 22px;
+  border: 1px solid #2b3440;
+  border-radius: 5px;
+  background: #1a2029;
+  color: #e6edf5;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.h5psolve-body {
+  padding: 10px;
+}
+
+.h5psolve-status {
+  margin-bottom: 8px;
+  color: #8fb6d9;
+  text-transform: lowercase;
+}
+
+.h5psolve-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.h5psolve-btn {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid #2b3440;
+  border-radius: 6px;
+  background: #1a2029;
+  color: #e6edf5;
+  cursor: pointer;
+  font: inherit;
+}
+
+.h5psolve-btn:hover {
+  background: #232b36;
+}
+
+.h5psolve-btn.primary {
+  background: #1f6feb;
+  border-color: #1f6feb;
+  color: #fff;
+  font-weight: 700;
+}
+
+.h5psolve-btn.primary:hover {
+  background: #2f7ff7;
+}
+
+.h5psolve-auto {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  color: #b7c4d3;
+  user-select: none;
+}
+
+.h5psolve-log {
+  margin: 0;
+  padding: 8px;
+  max-height: 260px;
+  overflow: auto;
+  background: #0b0e12;
+  border: 1px solid #222a34;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: inherit;
+  color: #c9d4e0;
+}

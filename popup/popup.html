@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>H5P Autosolver</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 12px;
+        width: 280px;
+        background: #12161c;
+        color: #e6edf5;
+        font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 14px;
+      }
+      button {
+        display: block;
+        width: 100%;
+        margin-bottom: 6px;
+        padding: 7px 10px;
+        border: 1px solid #2b3440;
+        border-radius: 6px;
+        background: #1a2029;
+        color: #e6edf5;
+        font: inherit;
+        cursor: pointer;
+        text-align: left;
+      }
+      button.primary {
+        background: #1f6feb;
+        border-color: #1f6feb;
+        color: #fff;
+        font-weight: 700;
+      }
+      button:hover {
+        filter: brightness(1.15);
+      }
+      .status {
+        margin-top: 8px;
+        color: #8fb6d9;
+        min-height: 18px;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 8px 0;
+        color: #b7c4d3;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>H5P Autosolver</h1>
+    <button id="solve" class="primary">Solve this page</button>
+    <button id="solution">Show solution</button>
+    <label><input id="auto" type="checkbox" /> auto-solve on load</label>
+    <div id="status" class="status"></div>
+    <script src="popup.js"></script>
+  </body>
+</html>
