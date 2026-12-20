@@ -662,6 +662,95 @@
   };
 
   /* ------------------------------------------------------------------ */
+  /* H5P.Flashcards                                                      */
+  /* ------------------------------------------------------------------ */
+
+  // Flashcards answers use "/" for alternatives and "\/" for a literal slash.
+  const splitFlashcardAnswers = (value, kit) => {
+    const src = kit.stripTags(value == null ? '' : value);
+    const out = [];
+    let cur = '';
+    for (let i = 0; i < src.length; i++) {
+      const ch = src[i];
+      if (ch === '\\' && src[i + 1] === '/') {
+        cur += '/';
+        i += 1;
+      } else if (ch === '/') {
+        out.push(cur);
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur);
+    return out.map((s) => s.trim()).filter(Boolean);
+  };
+
+  const flashcardCards = (inst, doc) => {
+    let cards = [];
+    try {
+      cards = toArray(inst.options && inst.options.cards);
+    } catch (e) {
+      cards = [];
+    }
+    let nodes = [];
+    try {
+      if (inst.$inner && typeof inst.$inner.children === 'function') {
+        nodes = toArray(inst.$inner.children('.h5p-card'));
+      }
+    } catch (e) {
+      nodes = [];
+    }
+    if (!nodes.length) nodes = toArray(doc.querySelectorAll('.h5p-card'));
+    return { cards, nodes };
+  };
+
+  SOLVERS['H5P.Flashcards'] = async (ctx) => {
+    const { win, doc, kit, log } = ctx;
+    const insts = listInstances(win, 'H5P.Flashcards');
+    if (!insts.length) {
+      log('Flashcards: no H5P.Flashcards instance (content still loading?)');
+      return false;
+    }
+
+    let solved = 0;
+    let total = 0;
+    for (const it of insts) {
+      const inst = it.inst;
+      const { cards, nodes } = flashcardCards(inst, doc);
+      if (!cards.length || !nodes.length) {
+        log('Flashcards: cards not rendered yet');
+        continue;
+      }
+      for (let i = 0; i < cards.length && i < nodes.length; i++) {
+        const input = nodes[i].querySelector('.h5p-textinput');
+        const check = nodes[i].querySelector('.h5p-theme-check');
+        if (!input || !check) continue;
+        if (input.disabled) continue;
+        const answer = splitFlashcardAnswers(cards[i] && cards[i].answer, kit)[0];
+        if (!answer) continue;
+        total += 1;
+        kit.setInput(input, answer);
+        kit.clickEl(check);
+        solved += 1;
+        await sleep(80);
+        // The card handler schedules an auto-advance; next() clears that timer.
+        if (i < cards.length - 1) {
+          try {
+            if (typeof inst.next === 'function') inst.next();
+          } catch (e) {
+            /* navigation is cosmetic; the answers are already submitted */
+          }
+        }
+      }
+    }
+    log(`Flashcards: answered ${solved}/${total} cards`);
+    if (!solved) return false;
+    await sleep(300);
+    return true;
+  };
+
+  /* ------------------------------------------------------------------ */
   /* H5P.Crossword                                                       */
   /* ------------------------------------------------------------------ */
 
@@ -1111,6 +1200,25 @@
           colorIdx += 1;
         }
       }
+    }
+
+    // Flashcards: label the visible card's input with its accepted answer.
+    let overlayDoc = null;
+    try {
+      overlayDoc = win.document;
+    } catch (e) {
+      overlayDoc = null;
+    }
+    for (const inst of allInstances) {
+      if (machineOf(inst) !== 'H5P.Flashcards') continue;
+      const { cards, nodes } = flashcardCards(inst, overlayDoc);
+      const current = asEl(inst.$current) || nodes.find((n) => kit.visible(n)) || null;
+      if (!current || !cards.length) continue;
+      const idx = nodes.indexOf(current);
+      const card = cards[idx >= 0 ? idx : 0];
+      const answer = splitFlashcardAnswers(card && card.answer, kit)[0];
+      const input = current.querySelector('.h5p-textinput');
+      if (answer && input) addLabel(input, answer, '#1f6feb');
     }
 
     // DragText: live instance lists hold the exact draggable -> dropzone map.
@@ -1807,6 +1915,15 @@
           lines.push(`Q${i + 1} (${qlib.split(/\s+/)[0]})`);
           for (const l of sub) lines.push(`  ${l}`);
         });
+        break;
+      }
+      case 'H5P.Flashcards': {
+        const cards = Array.isArray(p.cards) ? p.cards : [];
+        cards.forEach((card, i) => {
+          const answer = splitFlashcardAnswers(card && card.answer, kit)[0] || '(no answer)';
+          lines.push(`${i + 1}. ${clean((card && card.text) || '') || '(image card)'} -> ${answer}`);
+        });
+        if (!cards.length) lines.push('No cards in params.');
         break;
       }
       default: {

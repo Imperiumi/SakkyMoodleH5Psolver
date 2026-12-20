@@ -62,6 +62,7 @@ Development builds (Firefox Developer Edition / Nightly with `xpinstall.signatur
 - MultiChoice / TrueFalse / MarkTheWords / Summary / SingleChoiceSet — colored box around the correct answer (or `✓` badge when no label fits).
 - Blanks — box around each input with the accepted answer on a pill.
 - Crossword — each grid cell filled with a solid patch showing its solution letter.
+- Flashcards — box around the current card's answer input with the accepted answer on a badge.
 - InteractiveBook / Column / RowColumn — nested children are solved and annotated the same way as standalone exercises.
 - QuestionSet — works through the live instances/frames; the overlay repaints on scroll, resize and question change.
 
@@ -81,6 +82,7 @@ Press **Show solution** again to clear it. Starting **Solve** also clears the ov
 | `H5P.SingleChoiceSet` | Picks `choices[i].answers` where `correct`, matches `.h5p-sc-alternative` by text, handles autoadvance and Next button |
 | `H5P.QuestionSet` | Walks sub-questions (`params.questions[i].library`), runs the matching solver, clicks Next between questions |
 | `H5P.Crossword` | Drives the live `content.table.cells` grid: `cell.getSolution()` → `cell.setAnswer(letter)` for every cell, then Check once |
+| `H5P.Flashcards` | Reads `options.cards[].answer` (first `/` alternative, `\/` for a literal slash), fills each card's `.h5p-textinput`, clicks its Check button, and advances with `instance.next()` |
 | `H5P.InteractiveBook` | Walks `chapters[i].instance` and solves each sub-instance (Blanks, Crossword, Column, etc.) |
 | `H5P.Column` / `H5P.RowColumn` | Flattens `getInstances()` and solves each child instance |
 
@@ -107,6 +109,7 @@ Because the extension matches all HTTP(S) pages, Firefox asks for access to all 
 - Re-running Solve after a question is checked may not re-grade immediately if H5P is showing feedback; use **Retry** in H5P or reload the activity to start clean.
 - `H5P.DragQuestion` relies on the instance's own `draggables` / `correctDZs` maps and `addToDropZone` API; if a future H5P version renames them the log says `cannot read instance maps`.
 - `H5P.Crossword` relies on `inst.content.table.cells[row][column]` with `getSolution()` / `setAnswer()`; the overlay letters are drawn from the same live cells and never call `setAnswer`.
+- `H5P.Flashcards` relies on `inst.options.cards` plus the rendered `.h5p-card` inputs and `.h5p-theme-check` buttons; advancing calls `inst.next()` to clear the 3.5 s auto-advance timer.
 - Nested containers (`InteractiveBook`, `Column`, `RowColumn`) are discovered through `chapters[i].instance` and `getInstances()`, in addition to the `H5P.newRunnable` registry.
 - Cross-origin content iframes are not walked.
 - The extension has no network calls; everything runs locally against the page DOM and H5P instance state.
