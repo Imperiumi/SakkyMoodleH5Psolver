@@ -1,4 +1,4 @@
-name: Release signed XPI
+name: Release XPI
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  sign:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,17 +22,38 @@ jobs:
       - name: Lint
         run: npx --yes web-ext@latest lint --source-dir . --output text
 
-      - name: Sign for self-distribution
+      - name: Build unsigned XPI (Floorp, LibreWolf, dev builds)
+        run: |
+          npx --yes web-ext@latest build --source-dir . --artifacts-dir unsigned
+          version=$(node -p "require('./manifest.json').version")
+          mkdir -p release
+          cp unsigned/*.zip "release/moodle_h5p_autosolver-${version}-unsigned.xpi"
+
+      - name: Check for AMO credentials
+        id: amo
+        env:
+          AMO_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+        run: |
+          if [ -n "$AMO_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Sign XPI for Firefox
+        if: steps.amo.outputs.present == 'true'
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
-        run: npx --yes web-ext@latest sign --source-dir . --channel=unlisted --artifacts-dir web-ext-artifacts
+        run: |
+          npx --yes web-ext@latest sign --source-dir . --channel=unlisted --artifacts-dir signed
+          cp signed/*.xpi release/
 
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${GITHUB_REF_NAME:-v$(node -p "require('./manifest.json').version")}"
-          gh release create "$tag" web-ext-artifacts/*.xpi \
+          gh release create "$tag" release/* \
             --title "Moodle H5P Autosolver $tag" \
             --generate-notes

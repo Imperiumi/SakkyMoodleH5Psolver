@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Moodle H5P Autosolver",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "Autocompletes H5P exercises on Moodle and other H5P sites: multiple choice, true/false, blanks, drag text, drag question, mark the words, summary, single choice, question sets, crosswords, flashcards and interactive books.",
   "browser_specific_settings": {
     "gecko": {

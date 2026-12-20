@@ -4,7 +4,7 @@ Autocompletes H5P exercises on Moodle (`mod_h5pactivity` and `mod_hvp`) and othe
 
 ## Install
 
-You need Firefox 142 or newer.
+You need Firefox 142 or newer, or a Firefox-based browser such as Floorp. Floorp 12+ (Firefox 142+ base) is supported.
 
 ### Option A — one command (easiest)
 
@@ -48,6 +48,40 @@ npx --yes web-ext@latest sign --source-dir . --channel=unlisted --api-key=YOUR_A
 Get the key/secret from https://addons.mozilla.org/developers/addon/api/key/ and create an AMO API credential for your account. The command writes an `.xpi` into `web-ext-artifacts/`. Install it in Firefox via `about:addons` → gear icon → **Install Add-on From File…**.
 
 Development builds (Firefox Developer Edition / Nightly with `xpinstall.signatures.required = false` in `about:config`) can install an unsigned build: run `npx --yes web-ext@latest build --source-dir .` and install the generated zip/xpi from `about:addons` → gear → **Install Add-on From File…**.
+
+### Floorp and other Firefox forks
+
+The same extension runs in Floorp, LibreWolf, Waterfox and other Gecko browsers. Install it in that browser separately — extensions are not shared with Firefox.
+
+**One command (launches Floorp with the add-on loaded):**
+
+```bash
+npx --yes web-ext@latest run --source-dir . --firefox "/path/to/floorp"
+```
+
+On Windows the Floorp binary is usually:
+
+```powershell
+npx --yes web-ext@latest run --source-dir . --firefox "C:\Program Files\Floorp\floorp.exe"
+```
+
+**Manual temporary install:** `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → `manifest.json`, same as Firefox.
+
+**Permanent unsigned install:** build the package, then install the `.xpi`/`.zip` from `about:addons` → gear → **Install Add-on From File…**:
+
+```bash
+npx --yes web-ext@latest build --source-dir . --artifacts-dir web-ext-artifacts
+```
+
+Floorp normally accepts unsigned add-ons. If it refuses, open `about:config`, set `xpinstall.signatures.required` to `false`, and install again. (Firefox stable does not honor that preference — use the signed route above there.)
+
+### Download a prebuilt XPI
+
+Open the repository's **Releases** page: https://github.com/Imperiumi/SakkyMoodleH5Psolver/releases
+
+- `moodle_h5p_autosolver-*-unsigned.xpi` — install in Floorp / LibreWolf via `about:addons` → gear → **Install Add-on From File…**. Works without Node or a terminal.
+- A signed `.xpi` without `-unsigned` appears once AMO credentials are configured; that is the one for stock Firefox.
+- Temporary installs also accept any `.xpi` through `about:debugging#/runtime/this-firefox`.
 
 ## Use
 
